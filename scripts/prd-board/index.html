@@ -12,6 +12,7 @@
     --text: #e6edf3;
     --text-muted: #8b949e;
     --accent: #58a6ff;
+    --col-idea: #79c0ff;
     --col-blocked: #f85149;
     --col-in-progress: #d29922;
     --col-draft: #8b949e;
@@ -66,6 +67,9 @@
     padding: 8px 24px;
     border-bottom: 1px solid var(--border);
     flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
   }
 
   .search-bar input {
@@ -538,6 +542,138 @@
 
   .markdown-body img { max-width: 100%; border-radius: 6px; }
 
+  /* ---- View tabs (Board | Graph) ---- */
+  .view-tabs {
+    display: flex;
+    gap: 2px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+    flex-shrink: 0;
+  }
+  .view-tabs button {
+    font: inherit;
+    font-size: 13px;
+    padding: 4px 14px;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .view-tabs button:hover { color: var(--text); }
+  .view-tabs button.active { background: var(--border); color: var(--text); }
+
+  /* ---- Blocked-by badge (cards + graph nodes) ---- */
+  .blocked-tag {
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: #f8514922;
+    color: #f85149;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+
+  /* ---- Graph view — the project as a live mind-map ---- */
+  .graph-view { flex: 1; position: relative; overflow: hidden; display: none; }
+  .graph-view.active { display: block; }
+  .graph-view svg { width: 100%; height: 100%; display: block; cursor: grab; user-select: none; }
+  .graph-view svg.panning { cursor: grabbing; }
+
+  .graph-controls {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+  .graph-controls button {
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    background: none;
+    color: var(--text-muted);
+    font-size: 15px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .graph-controls button:last-child { border-bottom: none; }
+  .graph-controls button:hover { background: var(--border); color: var(--text); }
+
+  .graph-legend {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 11px;
+    color: var(--text-muted);
+    display: flex;
+    gap: 14px;
+    pointer-events: none;
+  }
+  .graph-legend .lg { display: flex; align-items: center; gap: 5px; }
+
+  .gedge { fill: none; stroke: var(--border); stroke-width: 1.5; }
+  .gedge.dep { stroke: #3fb950; stroke-dasharray: 6 4; }
+  .gedge.dep.blocking { stroke: #d29922; animation: dashflow 0.6s linear infinite; }
+  @keyframes dashflow { to { stroke-dashoffset: -10; } }
+  .gedge.dim, .graph-node.dim { opacity: 0.15; }
+
+  .graph-node { cursor: pointer; }
+  .gnode {
+    box-sizing: border-box;
+    height: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: var(--text);
+    overflow: hidden;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .graph-node:hover .gnode { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .gnode-root {
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; border-radius: 10px; background: #1c2128;
+  }
+  .gnode-group {
+    display: flex; align-items: center; gap: 6px;
+    font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--text-muted);
+  }
+  .gnode-prd { border-left: 3px solid var(--border); }
+  .gnode-title {
+    font-size: 12px; font-weight: 500; line-height: 1.3;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .gnode-meta { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--text-muted); margin-top: 4px; }
+  .gnode-status { font-weight: 600; }
+  .gnode-expand { margin-left: auto; padding: 0 5px; border-radius: 4px; color: var(--text-muted); }
+  .gnode-expand:hover { background: var(--border); color: var(--text); }
+  .gnode-progress { height: 2px; background: var(--border); border-radius: 1px; margin-top: 5px; overflow: hidden; }
+  .gnode-progress div { height: 100%; background: var(--accent); }
+  .gnode-task { display: flex; align-items: center; gap: 7px; font-size: 11px; padding: 4px 9px; border-radius: 6px; }
+  .gnode-task .box {
+    width: 12px; height: 12px; border: 1px solid var(--border); border-radius: 3px;
+    flex-shrink: 0; position: relative;
+  }
+  .gnode-task.checked { color: var(--text-muted); text-decoration: line-through; }
+  .gnode-task.checked .box { background: var(--accent); border-color: var(--accent); }
+  .gnode-task.checked .box::after { content: '✓'; color: #fff; font-size: 9px; position: absolute; top: -2px; left: 2px; }
+  .gnode-task > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
   /* scrollbar */
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: transparent; }
@@ -559,10 +695,46 @@
 
 <div class="search-bar">
   <input type="text" id="search" placeholder="Search by title, owner, tags..." />
+  <div class="view-tabs">
+    <button id="tabBoard" class="active">Board</button>
+    <button id="tabGraph">Graph</button>
+  </div>
 </div>
 
 <div class="board" id="board">
   <div class="loading">Loading PRDs...</div>
+</div>
+
+<!-- Graph view — the whole project as a live mind-map -->
+<div class="graph-view" id="graphView">
+  <svg id="graphSvg">
+    <defs>
+      <pattern id="dotGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <circle cx="1" cy="1" r="1" fill="#21262d"></circle>
+      </pattern>
+      <marker id="arrowBlocking" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 9 5 L 0 9" fill="none" stroke="#d29922" stroke-width="1.5"/>
+      </marker>
+      <marker id="arrowDone" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 9 5 L 0 9" fill="none" stroke="#3fb950" stroke-width="1.5"/>
+      </marker>
+    </defs>
+    <g id="graphViewport">
+      <rect x="-100000" y="-100000" width="200000" height="200000" fill="url(#dotGrid)"></rect>
+      <g id="graphEdges"></g>
+      <g id="graphNodes"></g>
+    </g>
+  </svg>
+  <div class="graph-controls">
+    <button id="gzIn" title="Zoom in">+</button>
+    <button id="gzOut" title="Zoom out">−</button>
+    <button id="gzFit" title="Fit view">⤢</button>
+  </div>
+  <div class="graph-legend">
+    <span class="lg"><svg width="26" height="10"><path d="M 1 5 C 9 5, 17 5, 25 5" class="gedge"/></svg> hierarchy</span>
+    <span class="lg"><svg width="26" height="10"><path d="M 1 5 C 9 5, 17 5, 25 5" class="gedge dep"/></svg> depends on (met)</span>
+    <span class="lg"><svg width="26" height="10"><path d="M 1 5 C 9 5, 17 5, 25 5" class="gedge dep blocking"/></svg> blocking</span>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -592,6 +764,7 @@
 
 <script>
 const COLUMN_COLORS = {
+  'idea': '#79c0ff',
   'blocked': '#f85149',
   'in-progress': '#d29922',
   'draft': '#8b949e',
@@ -603,6 +776,7 @@ const COLUMN_COLORS = {
 };
 
 const COLUMN_LABELS = {
+  'idea': 'Idea',
   'blocked': 'Blocked',
   'in-progress': 'In Progress',
   'draft': 'Draft',
@@ -615,6 +789,18 @@ const COLUMN_LABELS = {
 
 let allPRDs = [];
 let statuses = [];
+let slugIndex = new Map(); // filename-without-.md → prd, for depends_on lookups
+
+const slugOf = prd => prd.filename.replace(/\.md$/, '');
+const DEP_DONE = new Set(['done', 'archived']);
+
+// Dependencies that are not yet done (or point at a missing PRD) — i.e. blocking.
+function unmetDeps(prd) {
+  return (prd.dependsOn || []).filter(s => {
+    const dep = slugIndex.get(s);
+    return !dep || !DEP_DONE.has(dep.status);
+  });
+}
 
 // ---- API ----
 
@@ -623,6 +809,7 @@ async function fetchPRDs() {
   const data = await res.json();
   allPRDs = data.prds;
   statuses = [...data.statuses, 'unknown'];
+  slugIndex = new Map(allPRDs.map(p => [slugOf(p), p]));
   return allPRDs;
 }
 
@@ -667,6 +854,12 @@ function renderCard(prd) {
     categoryHtml = `<span class="category-tag">${escHtml(prd.category)}</span>`;
   }
 
+  let blockedHtml = '';
+  const blocked = unmetDeps(prd);
+  if (blocked.length) {
+    blockedHtml = `<span class="blocked-tag" title="Blocked by: ${escHtml(blocked.join(', '))}">⛔ ${blocked.length} dep${blocked.length > 1 ? 's' : ''}</span>`;
+  }
+
   let checklistHtml = '';
   if (prd.checklist) {
     checklistHtml = `
@@ -685,6 +878,7 @@ function renderCard(prd) {
       ${categoryHtml}
       ${priorityHtml}
       ${inferredHtml}
+      ${blockedHtml}
       ${ownerDisplay ? `<span class="owner" title="Owner">${escHtml(ownerDisplay)}</span>` : ''}
       ${gitAuthorDisplay ? `<span class="git-author" title="Git author (created by)">git: ${escHtml(gitAuthorDisplay)}</span>` : ''}
       ${date ? `<span class="date">${date}</span>` : ''}
@@ -826,8 +1020,8 @@ function filterPRDs(query) {
   );
 }
 
-document.getElementById('search').addEventListener('input', (e) => {
-  renderBoard(filterPRDs(e.target.value));
+document.getElementById('search').addEventListener('input', () => {
+  refreshCurrentView();
 });
 
 // ---- Toast ----
@@ -1041,7 +1235,8 @@ function renderViewerContent(container, mdContent) {
 
         // Refresh board data (checklist progress may have changed)
         await fetchPRDs();
-        renderBoard(filterPRDs(document.getElementById('search').value));
+        await reloadExpandedChecklists();
+        refreshCurrentView();
       } catch {
         // Revert on failure
         cb.classList.toggle('checked', isChecked);
@@ -1082,9 +1277,11 @@ async function pollSyncStatus() {
     return; // server momentarily unreachable — try again next tick
   }
 
-  // Refresh the board when files changed on disk (skip the very first poll).
+  // Refresh the view when files changed on disk (skip the very first poll).
   if (lastRevision !== null && s.revision !== lastRevision) {
     await fetchPRDs();
+    await reloadExpandedChecklists();
+    refreshCurrentView();
   }
   lastRevision = s.revision;
 
@@ -1183,11 +1380,331 @@ ghPill.addEventListener('click', async () => {
   }
 });
 
+// ---- Graph view — the whole project as a live mind-map ----
+// Hand-rolled SVG (no framework): tidy left-to-right tree of
+// project → tag → PRD → checklist items, plus depends_on cross-links.
+// Pan/zoom/expansion state survives re-renders so live refreshes don't jump.
+
+const graphState = {
+  k: 1, tx: 0, ty: 0,          // pan/zoom transform
+  fitted: false,               // auto-fit once on first open
+  expanded: new Set(),         // PRD slugs with checklist children shown
+  collapsedGroups: new Set(),  // folded tag branches
+  checklists: new Map(),       // slug → [{index, checked, text}]
+  bounds: null,                // content bbox of the last layout (for fit)
+};
+
+const GX = [0, 240, 460, 750];  // x per depth: root, group, prd, task
+const GSIZE = { root: [180, 46], group: [160, 34], prd: [240, 66], task: [250, 26] };
+const GGAP = { group: 26, prd: 14, task: 6 };
+
+function firstTag(prd) {
+  const t = (prd.tags || '').replace(/^\[|\]$/g, '').split(',')[0].trim().toLowerCase();
+  return t || prd.category || 'untagged';
+}
+
+function buildGraphTree() {
+  const groups = new Map();
+  for (const prd of allPRDs) {
+    const g = firstTag(prd);
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push(prd);
+  }
+  const root = { id: 'root', type: 'root', children: [] };
+  for (const [tag, prds] of [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const gnode = { id: 'group:' + tag, type: 'group', label: tag, count: prds.length, children: [] };
+    if (!graphState.collapsedGroups.has(tag)) {
+      for (const prd of prds) {
+        const slug = slugOf(prd);
+        const pnode = { id: 'prd:' + slug, type: 'prd', prd, slug, children: [] };
+        if (graphState.expanded.has(slug)) {
+          for (const t of graphState.checklists.get(slug) || []) {
+            pnode.children.push({ id: `task:${slug}:${t.index}`, type: 'task', task: t, slug, children: [] });
+          }
+        }
+        gnode.children.push(pnode);
+      }
+    }
+    root.children.push(gnode);
+  }
+  return root;
+}
+
+// Tidy tree layout: leaves stack vertically, parents center on their children.
+function layoutGraph(root) {
+  const nodes = [], edges = [];
+  function measure(n, depth) {
+    [n.w, n.h] = GSIZE[n.type];
+    n.x = GX[depth];
+    if (!n.children.length) { n.sub = n.h; return n.sub; }
+    const gap = GGAP[n.children[0].type];
+    n.sub = n.children.reduce((s, c) => s + measure(c, depth + 1), 0) + gap * (n.children.length - 1);
+    n.sub = Math.max(n.sub, n.h);
+    return n.sub;
+  }
+  function place(n, top) {
+    if (!n.children.length) {
+      n.y = top + (n.sub - n.h) / 2;
+    } else {
+      const gap = GGAP[n.children[0].type];
+      let y = top;
+      for (const c of n.children) { place(c, y); y += c.sub + gap; }
+      const first = n.children[0], last = n.children[n.children.length - 1];
+      n.y = (first.y + last.y + last.h) / 2 - n.h / 2;
+    }
+    nodes.push(n);
+    for (const c of n.children) edges.push({ type: 'tree', from: n, to: c });
+  }
+  measure(root, 0);
+  place(root, 0);
+  return { nodes, edges };
+}
+
+// React Flow-style horizontal bezier between parent's right and child's left edge.
+function treePath(a, b) {
+  const x1 = a.x + a.w, y1 = a.y + a.h / 2, x2 = b.x, y2 = b.y + b.h / 2;
+  const dx = Math.max(36, (x2 - x1) / 2);
+  return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+}
+
+// depends_on cross-link between same-column PRD nodes: bow out to the left.
+function depPath(a, b) {
+  const x1 = a.x, y1 = a.y + a.h / 2, x2 = b.x, y2 = b.y + b.h / 2;
+  const bow = 70 + Math.min(60, Math.abs(y2 - y1) / 8);
+  return `M ${x1} ${y1} C ${x1 - bow} ${y1}, ${x2 - bow} ${y2}, ${x2 - 4} ${y2}`;
+}
+
+function nodeHtml(n) {
+  if (n.type === 'root') {
+    return `<div class="gnode gnode-root">Chorus · ${allPRDs.length} PRDs</div>`;
+  }
+  if (n.type === 'group') {
+    const folded = graphState.collapsedGroups.has(n.label);
+    return `<div class="gnode gnode-group"><span>${folded ? '▸' : '▾'}</span>${escHtml(n.label)}<span style="margin-left:auto">${n.count}</span></div>`;
+  }
+  if (n.type === 'task') {
+    return `<div class="gnode gnode-task${n.task.checked ? ' checked' : ''}"><span class="box"></span><span>${escHtml(n.task.text)}</span></div>`;
+  }
+  const prd = n.prd;
+  const color = COLUMN_COLORS[prd.status] || COLUMN_COLORS.unknown;
+  const blocked = unmetDeps(prd);
+  const cl = prd.checklist;
+  const open = graphState.expanded.has(n.slug);
+  return `<div class="gnode gnode-prd" style="border-left-color:${color}">
+    <div class="gnode-title">${escHtml(prd.title)}</div>
+    <div class="gnode-meta">
+      <span class="gnode-status" style="color:${color}">${COLUMN_LABELS[prd.status] || prd.status}</span>
+      ${blocked.length ? `<span class="blocked-tag" title="Blocked by: ${escHtml(blocked.join(', '))}">⛔ ${blocked.length}</span>` : ''}
+      ${cl ? `<span>${cl.checked}/${cl.total}</span>` : ''}
+      ${cl ? `<span class="gnode-expand" data-expand="${escHtml(n.slug)}" title="${open ? 'Collapse' : 'Expand'} checklist">${open ? '▾' : '▸'}</span>` : ''}
+    </div>
+    ${cl ? `<div class="gnode-progress"><div style="width:${cl.percent}%"></div></div>` : ''}
+  </div>`;
+}
+
+function renderGraph() {
+  const query = (document.getElementById('search').value || '').toLowerCase();
+  const { nodes, edges } = layoutGraph(buildGraphTree());
+  const byId = new Map(nodes.map(n => [n.id, n]));
+
+  for (const n of nodes) {
+    if (n.type !== 'prd') continue;
+    for (const dep of n.prd.dependsOn || []) {
+      const from = byId.get('prd:' + dep);
+      if (from) edges.push({ type: 'dep', from, to: n, blocking: !DEP_DONE.has(from.prd.status) });
+    }
+  }
+
+  // Search: highlight matching PRDs, dim the rest (and their edges).
+  const matches = query ? new Set(nodes.filter(n => n.type === 'prd' && (
+    n.prd.title.toLowerCase().includes(query) ||
+    n.prd.owner.toLowerCase().includes(query) ||
+    n.prd.tags.toLowerCase().includes(query) ||
+    n.prd.filename.toLowerCase().includes(query)
+  )).map(n => n.id)) : null;
+  const dimmed = n => !!matches && (n.type === 'prd' ? !matches.has(n.id)
+    : n.type === 'task' ? !matches.has('prd:' + n.slug) : false);
+
+  document.getElementById('graphEdges').innerHTML = edges.map(e => {
+    if (e.type === 'tree') {
+      return `<path class="gedge${dimmed(e.to) ? ' dim' : ''}" d="${treePath(e.from, e.to)}"/>`;
+    }
+    const dim = (dimmed(e.from) || dimmed(e.to)) ? ' dim' : '';
+    return `<path class="gedge dep${e.blocking ? ' blocking' : ''}${dim}" d="${depPath(e.from, e.to)}" marker-end="url(#${e.blocking ? 'arrowBlocking' : 'arrowDone'})"/>`;
+  }).join('');
+
+  document.getElementById('graphNodes').innerHTML = nodes.map(n =>
+    `<g class="graph-node${dimmed(n) ? ' dim' : ''}" data-id="${escHtml(n.id)}" transform="translate(${n.x},${n.y})"><foreignObject width="${n.w}" height="${n.h}">${nodeHtml(n)}</foreignObject></g>`
+  ).join('');
+
+  const xs = nodes.map(n => n.x), ys = nodes.map(n => n.y);
+  graphState.bounds = {
+    minX: Math.min(...xs), minY: Math.min(...ys),
+    maxX: Math.max(...nodes.map(n => n.x + n.w)), maxY: Math.max(...nodes.map(n => n.y + n.h)),
+  };
+  if (!graphState.fitted) { fitGraph(); graphState.fitted = true; }
+  applyGraphTransform();
+}
+
+function applyGraphTransform() {
+  document.getElementById('graphViewport')
+    .setAttribute('transform', `translate(${graphState.tx},${graphState.ty}) scale(${graphState.k})`);
+}
+
+function fitGraph() {
+  const b = graphState.bounds;
+  if (!b) return;
+  const svg = document.getElementById('graphSvg');
+  const vw = svg.clientWidth, vh = svg.clientHeight;
+  const w = b.maxX - b.minX, h = b.maxY - b.minY;
+  const k = Math.min(1.2, (vw - 80) / Math.max(w, 1), (vh - 80) / Math.max(h, 1));
+  graphState.k = Math.max(0.15, k);
+  graphState.tx = (vw - w * graphState.k) / 2 - b.minX * graphState.k;
+  graphState.ty = (vh - h * graphState.k) / 2 - b.minY * graphState.k;
+  applyGraphTransform();
+}
+
+function zoomGraph(factor, cx, cy) {
+  const svg = document.getElementById('graphSvg');
+  const mx = cx ?? svg.clientWidth / 2, my = cy ?? svg.clientHeight / 2;
+  const k2 = Math.min(2.5, Math.max(0.15, graphState.k * factor));
+  graphState.tx = mx - (mx - graphState.tx) * (k2 / graphState.k);
+  graphState.ty = my - (my - graphState.ty) * (k2 / graphState.k);
+  graphState.k = k2;
+  applyGraphTransform();
+}
+
+async function loadChecklist(slug) {
+  const prd = slugIndex.get(slug);
+  if (!prd) return;
+  try {
+    const res = await fetch(`/api/prds/content?file=${encodeURIComponent(prd.file)}`);
+    const { content } = await res.json();
+    const items = [];
+    const re = /- \[([ xX])\]\s*(.*)/g; // same order the checkbox API uses for indices
+    let m, i = 0;
+    while ((m = re.exec(content)) !== null) items.push({ index: i++, checked: m[1] !== ' ', text: m[2].trim() });
+    graphState.checklists.set(slug, items);
+  } catch { /* node just won't expand — harmless */ }
+}
+
+function reloadExpandedChecklists() {
+  return Promise.all([...graphState.expanded].map(loadChecklist));
+}
+
+async function toggleExpand(slug) {
+  if (graphState.expanded.has(slug)) {
+    graphState.expanded.delete(slug);
+  } else {
+    await loadChecklist(slug);
+    graphState.expanded.add(slug);
+  }
+  renderGraph();
+}
+
+async function toggleTaskNode(slug, index) {
+  const prd = slugIndex.get(slug);
+  const item = (graphState.checklists.get(slug) || []).find(t => t.index === index);
+  if (!prd || !item) return;
+  const newChecked = !item.checked;
+  item.checked = newChecked; // optimistic
+  renderGraph();
+  try {
+    const res = await fetch('/api/prds/checkbox', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ file: prd.file, index, checked: newChecked }),
+    });
+    if (!(await res.json()).ok) throw new Error('failed');
+    await fetchPRDs();
+    renderGraph();
+    showToast(newChecked ? 'Checked ✓' : 'Unchecked');
+  } catch {
+    item.checked = !newChecked;
+    renderGraph();
+    showToast('Failed to update checkbox');
+  }
+}
+
+function initGraph() {
+  const svg = document.getElementById('graphSvg');
+  let panning = null, dragged = false;
+
+  svg.addEventListener('mousedown', (e) => {
+    panning = { x: e.clientX, y: e.clientY };
+    dragged = false;
+    svg.classList.add('panning');
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (!panning) return;
+    const dx = e.clientX - panning.x, dy = e.clientY - panning.y;
+    if (Math.abs(dx) + Math.abs(dy) > 3) dragged = true;
+    graphState.tx += dx; graphState.ty += dy;
+    panning = { x: e.clientX, y: e.clientY };
+    applyGraphTransform();
+  });
+  window.addEventListener('mouseup', () => { panning = null; svg.classList.remove('panning'); });
+  svg.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const rect = svg.getBoundingClientRect();
+    zoomGraph(Math.exp(-e.deltaY * 0.002), e.clientX - rect.left, e.clientY - rect.top);
+  }, { passive: false });
+
+  svg.addEventListener('click', (e) => {
+    if (dragged) return; // it was a pan, not a click
+    const expandEl = e.target.closest('[data-expand]');
+    if (expandEl) { toggleExpand(expandEl.dataset.expand); return; }
+    const g = e.target.closest('.graph-node');
+    if (!g) return;
+    const id = g.dataset.id;
+    if (id.startsWith('group:')) {
+      const tag = id.slice(6);
+      graphState.collapsedGroups.has(tag) ? graphState.collapsedGroups.delete(tag) : graphState.collapsedGroups.add(tag);
+      renderGraph();
+    } else if (id.startsWith('prd:')) {
+      const prd = slugIndex.get(id.slice(4));
+      if (prd) openViewer(prd);
+    } else if (id.startsWith('task:')) {
+      const [, slug, idx] = id.split(':');
+      toggleTaskNode(slug, Number(idx));
+    }
+  });
+
+  document.getElementById('gzIn').addEventListener('click', () => zoomGraph(1.25));
+  document.getElementById('gzOut').addEventListener('click', () => zoomGraph(0.8));
+  document.getElementById('gzFit').addEventListener('click', fitGraph);
+}
+
+// ---- View switching ----
+
+let currentView = 'board';
+
+function refreshCurrentView() {
+  if (currentView === 'graph') renderGraph();
+  else renderBoard(filterPRDs(document.getElementById('search').value));
+}
+
+function setView(view) {
+  currentView = view;
+  localStorage.setItem('chorus-view', view);
+  location.hash = view === 'graph' ? '#graph' : '';
+  document.getElementById('tabBoard').classList.toggle('active', view === 'board');
+  document.getElementById('tabGraph').classList.toggle('active', view === 'graph');
+  document.getElementById('board').style.display = view === 'graph' ? 'none' : '';
+  document.getElementById('graphView').classList.toggle('active', view === 'graph');
+  refreshCurrentView();
+}
+
+document.getElementById('tabBoard').addEventListener('click', () => setView('board'));
+document.getElementById('tabGraph').addEventListener('click', () => setView('graph'));
+
 // ---- Init ----
 
 (async () => {
   await fetchPRDs();
-  renderBoard(allPRDs);
+  initGraph();
+  // #graph deep-links straight to the graph view; otherwise restore last choice.
+  setView(location.hash === '#graph' || (!location.hash && localStorage.getItem('chorus-view') === 'graph') ? 'graph' : 'board');
   await pollSyncStatus();
   await pollGithubStatus();
   setInterval(() => { pollSyncStatus(); pollGithubStatus(); }, 5000);

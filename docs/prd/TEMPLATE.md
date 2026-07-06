@@ -5,6 +5,7 @@ status: draft
 owner: "@your-name"
 priority: medium
 tags: [frontend, backend]
+depends_on: []
 ---
 
 ## Background / Context
@@ -43,7 +44,13 @@ tags: [frontend, backend]
 
 ## Open Questions
 
-<!-- Unresolved decisions or unknowns -->
+<!-- Unresolved decisions or unknowns. AI: add a Q the moment you hit an
+     ambiguity instead of guessing. Humans answer inline — the Q&A history
+     stays in the PRD. Unanswered questions block draft → ready approval.
+
+- [ ] **Q:** …
+      **A:** _(unanswered)_
+-->
 
 ## Test Plan / Verification
 

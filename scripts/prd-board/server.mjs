@@ -51,7 +51,9 @@ const SCAN_DIRS = [
 
 const SKIP_FILES = new Set(['TEMPLATE.md', 'README.md']);
 
-const STATUS_ORDER = ['draft', 'ready', 'in-progress', 'review', 'done', 'blocked', 'archived'];
+// AI-DLC pipeline: idea →(agent elaborates) draft →(human approves) ready
+// →(agent executes) in-progress →(agent delivers) review →(human verifies) done
+const STATUS_ORDER = ['idea', 'draft', 'ready', 'in-progress', 'review', 'done', 'blocked', 'archived'];
 
 // ---------------------------------------------------------------------------
 // Frontmatter parsing (same logic as dashboard generator)
@@ -61,6 +63,7 @@ function normalizeStatus(raw) {
   if (!raw) return 'unknown';
   const s = raw.toLowerCase().trim().replace(/[_\s]+/g, '-');
   const MAP = {
+    'idea': 'idea', 'proposal': 'draft',
     'draft': 'draft', 'wip': 'in-progress', 'in-progress': 'in-progress',
     'in-development': 'in-progress', 'in-review': 'review', 'review': 'review',
     'confirmed': 'ready', 'ready': 'ready', 'approved': 'ready',
@@ -166,6 +169,19 @@ function inferStatus(content, filename, checklist) {
   return 'draft';
 }
 
+/**
+ * Parse a depends_on frontmatter value into an array of PRD slugs.
+ * Accepts `[a, b]` inline lists or a single bare value; each entry is the
+ * target PRD's filename without the .md extension.
+ */
+function parseDependsOn(raw) {
+  if (!raw) return [];
+  return raw.replace(/^\[|\]$/g, '')
+    .split(',')
+    .map(s => stripQuotes(s.trim()).replace(/\.md$/, ''))
+    .filter(Boolean);
+}
+
 function extractMeta(content, filename) {
   let meta = parseYamlFrontmatter(content) || parseTableMeta(content) || parseBoldMeta(content) || {};
   const checklist = extractChecklist(content);
@@ -185,6 +201,7 @@ function extractMeta(content, filename) {
     date: meta.date || meta.created || meta['last updated'] || '',
     priority: (meta.priority || '').toLowerCase(),
     tags: meta.tags || '',
+    dependsOn: parseDependsOn(meta.depends_on || meta['depends on'] || meta.dependencies),
     checklist,
   };
 }

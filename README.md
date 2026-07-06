@@ -203,19 +203,60 @@ Developer: git pull → sees updated status on the board
 
 No one told the AI to update the board. It just did, because the board IS the markdown file.
 
+## The Workflow — AI proposes, humans verify
+
+The status pipeline encodes an AI-DLC loop where every stage transition
+belongs to an actor — no fixed roles, just clear handoffs:
+
+```
+idea ──────> draft ──────> ready ──────> in-progress ──────> review ──────> done
+      AI            HUMAN          AI                  AI            HUMAN
+   elaborates      approves     executes            delivers       verifies
+```
+
+- A human drops a raw thought in as `status: idea`
+- An AI agent elaborates it into a full PRD (collecting ambiguities under
+  `## Open Questions`) and moves it to `draft`
+- **Only a human** approves `draft → ready` — that's the approval gate
+- Agents pick up `ready` work, execute, check off criteria, deliver to `review`
+- **Only a human** verifies `review → done`
+
+There is no permission system to configure — git history is the audit
+trail. Every transition is a commit with an author, and the steward agent
+audits for agent commits that crossed a human-only gate. The full transition
+table lives in [chorus-rules.md](chorus-rules.md).
+
+PRDs can also declare `depends_on: [other-prd]` — the board shows a ⛔
+badge until every dependency is done, and the Graph view draws the link.
+
 ## Features
 
 ### Kanban Board (`localhost:4000`)
 
-- Drag-and-drop between columns: Draft → Ready → In Progress → Review → Done → Blocked → Archived
+- Drag-and-drop between columns: Idea → Draft → Ready → In Progress → Review → Done → Blocked → Archived
 - Click to view full PRD with rendered markdown (headings, tables, code blocks, checklists)
 - Click checkboxes to toggle — writes directly to the `.md` file
 - Search/filter by title, owner, git author, tags
 - Category badges for PRDs from different directories
+- ⛔ blocked-by badges from `depends_on` frontmatter
 - Progress bars showing checklist completion
 - Git author auto-detection (no manual owner assignment needed)
 - Column collapse state saved to localStorage
 - Status inference for PRDs without explicit status
+
+### Graph View — the whole project as a live mind-map
+
+Switch to the **Graph** tab and the same markdown files render as one
+connected tree: project → tags → PRDs → checklist items.
+
+- Every PRD is a node, colored by status, with live checklist progress
+- `depends_on` links are drawn as cross-edges — animated while the
+  dependency is still blocking, calm green once it's done
+- Expand any PRD in place to see its checklist as child nodes; click a
+  checkbox node to toggle it (writes to the `.md` file, same as the board)
+- Search highlights matching nodes and dims the rest
+- Pan, wheel-zoom, fit-to-view — all hand-rolled SVG, still zero dependencies
+- Updates live as agents edit files, same as the board
 
 ### Dashboard Generator
 
@@ -253,6 +294,7 @@ Edit `STATUS_ORDER` in `server.mjs`:
 
 ```js
 const STATUS_ORDER = [
+  'idea',         // Raw thought, awaiting AI elaboration
   'draft',        // New, not yet started
   'ready',        // Scoped and ready to pick up
   'in-progress',  // Someone (human or AI) is working on it
@@ -340,7 +382,8 @@ owner: "@alice"                      # Who's responsible
 
 ```yaml
 priority: high                       # critical | high | medium | low
-tags: [frontend, auth, v2]           # For filtering
+tags: [frontend, auth, v2]           # For filtering (first tag groups the Graph view)
+depends_on: [user-auth]              # PRDs (filenames without .md) that must be done first
 updated: 2026-04-10                  # Last modified date
 ```
 
@@ -348,6 +391,7 @@ updated: 2026-04-10                  # Last modified date
 
 | Status | Meaning |
 |--------|---------|
+| `idea` | Raw thought — an AI agent elaborates it into a PRD |
 | `draft` | Written but not started |
 | `ready` | Scoped, estimated, ready to pick up |
 | `in-progress` | Actively being worked on |
@@ -362,6 +406,7 @@ The system normalizes common variations:
 
 | You write | Normalized to |
 |-----------|---------------|
+| `proposal` | `draft` |
 | `wip`, `in development` | `in-progress` |
 | `completed`, `shipped`, `implemented` | `done` |
 | `confirmed`, `approved` | `ready` |

@@ -5,6 +5,7 @@ status: draft
 owner: "@charlie"
 priority: critical
 tags: [backend, infrastructure]
+depends_on: [example-user-auth]
 ---
 
 ## Background / Context

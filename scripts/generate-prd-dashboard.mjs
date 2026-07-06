@@ -30,8 +30,11 @@ const SKIP_FILES = new Set([
   'IMPLEMENTATION_SUMMARY.md',
 ]);
 
-// Canonical status values
+// Canonical status values — the AI-DLC pipeline: idea →(agent elaborates) draft
+// →(human approves) ready →(agent executes) in-progress →(agent delivers) review
+// →(human verifies) done
 const STATUS_ORDER = [
+  'idea',
   'draft',
   'ready',
   'in-progress',
@@ -43,6 +46,7 @@ const STATUS_ORDER = [
 ];
 
 const STATUS_EMOJI = {
+  'idea': '💡',
   'blocked': '🔴',
   'in-progress': '🟡',
   'draft': '📝',
@@ -61,6 +65,8 @@ function normalizeStatus(raw) {
   if (!raw) return 'unknown';
   const s = raw.toLowerCase().trim().replace(/[_\s]+/g, '-');
   const MAP = {
+    'idea': 'idea',
+    'proposal': 'draft',
     'draft': 'draft',
     'wip': 'in-progress',
     'in-progress': 'in-progress',
@@ -303,7 +309,11 @@ tags: [frontend, resume]
 ---
 \`\`\`
 
-**Valid statuses:** \`draft\` | \`ready\` | \`in-progress\` | \`review\` | \`done\` | \`blocked\` | \`archived\`
+**Valid statuses:** \`idea\` | \`draft\` | \`ready\` | \`in-progress\` | \`review\` | \`done\` | \`blocked\` | \`archived\`
+
+**Pipeline (AI-DLC):** \`idea\` →(agent elaborates) \`draft\` →(human approves) \`ready\` →(agent executes) \`in-progress\` →(agent delivers) \`review\` →(human verifies) \`done\`
+
+Declare dependencies with \`depends_on: [other-prd-filename]\` — the board shows a ⛔ badge until every dependency is done, and the Graph view draws the link.
 
 Then regenerate this dashboard:
 
